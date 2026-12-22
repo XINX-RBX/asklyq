@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ASKLY — Say what you think</title>
+<style>
+:root{--bg:#100d18;--panel:#1b1627;--panel2:#241d34;--text:#f8f5ff;--muted:#b9aecb;--accent:#a879ff;--accent2:#d0b7ff;--line:#382d4d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top right,#30204a 0,#100d18 42%);color:var(--text);font:16px/1.5 Inter,system-ui,Segoe UI,sans-serif;min-height:100vh}
+header{max-width:1050px;margin:auto;padding:22px 20px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:900;letter-spacing:2px}.logo span{color:var(--accent2)}
+.pill{font-size:12px;color:var(--accent2);border:1px solid var(--line);border-radius:30px;padding:6px 10px}
+main{max-width:1050px;margin:30px auto;padding:0 20px 50px}.hero{text-align:center;margin:48px 0 34px}.hero h1{font-size:clamp(34px,6vw,58px);line-height:1.05;margin:0 0 14px}.hero h1 em{font-style:normal;color:var(--accent2)}.hero p{color:var(--muted);max-width:580px;margin:auto}
+.layout{display:grid;grid-template-columns:1fr 1.2fr;gap:20px}.card{background:rgba(27,22,39,.94);border:1px solid var(--line);border-radius:22px;padding:23px;box-shadow:0 16px 45px #0003}.card h2{margin:0 0 6px;font-size:20px}.sub{color:var(--muted);font-size:14px;margin:0 0 18px}
+.profile{display:flex;align-items:center;gap:13px;margin:20px 0}.avatar{width:52px;height:52px;border-radius:17px;background:linear-gradient(135deg,#a879ff,#5934a2);display:grid;place-items:center;font-size:24px;font-weight:800}.profile strong{display:block}.profile small{color:var(--muted)}
+.linkbox{display:flex;gap:8px;background:#100d18;border:1px solid var(--line);border-radius:13px;padding:9px;margin:14px 0}.linkbox input{min-width:0;flex:1;background:transparent;border:0;color:var(--text);outline:0}
+button{border:0;border-radius:12px;padding:11px 15px;background:var(--accent);color:#160d24;font-weight:800;cursor:pointer}button:hover{filter:brightness(1.08)}button.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}button:disabled{opacity:.5;cursor:not-allowed}
+label{display:block;font-size:13px;color:var(--muted);margin:13px 0 6px}input,textarea{width:100%;border-radius:12px;border:1px solid var(--line);background:#100d18;color:var(--text);padding:12px;font:inherit;outline:none}textarea{resize:vertical;min-height:105px}input:focus,textarea:focus{border-color:var(--accent)}
+.notice{font-size:12px;color:var(--muted);background:#171222;border:1px solid var(--line);padding:11px;border-radius:12px;margin:13px 0}
+.tabs{display:flex;gap:8px;margin:17px 0}.tabs button{flex:1}.tabs button.active{background:var(--accent);color:#160d24}.tabs button:not(.active){background:var(--panel2);color:var(--muted);border:1px solid var(--line)}
+.message{padding:15px;background:#211a30;border:1px solid var(--line);border-radius:15px;margin:12px 0}.message p{margin:7px 0}.meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:12px}.sender{color:var(--accent2);font-weight:700}.empty{color:var(--muted);text-align:center;padding:30px 8px}
+.hidden{display:none!important}.foot{color:var(--muted);font-size:12px;text-align:center;margin-top:28px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.hero{margin-top:28px}header{padding:17px 18px}main{margin-top:12px}}
+</style>
+</head>
+<body>
+<header><div class="logo">ASK<span>LY</span></div><div class="pill">EARLY DEMO</div></header>
+<main>
+<section class="hero"><h1>Say what you <em>really think.</em></h1><p>Share your link, collect messages and keep your conversations in one place.</p></section>
+<div class="layout">
+<section class="card">
+<h2>Your profile</h2><p class="sub">This is the page people will use to send you a message.</p>
+<div class="profile"><div class="avatar">A</div><div><strong>ASKLY profile</strong><small>@askly-user</small></div></div>
+<label>Your share link</label><div class="linkbox"><input id="shareLink" readonly><button id="copyBtn">Copy</button></div>
+<div class="notice">This first version is a browser demo. Messages are saved only on this device. A live public link needs a secure online database and hosting.</div>
+<button class="secondary" id="previewBtn">Open sender preview</button>
+</section>
+<section class="card">
+<div id="inboxView">
+<h2>Your inbox</h2><p class="sub">Messages sent through your sender page appear here.</p>
+<div class="tabs"><button class="active" id="allTab">All messages</button><button id="identifiedTab">Identified</button></div>
+<div id="messages"><div class="empty">No messages yet.<br>Share your link to get started!</div></div>
+</div>
+<div id="senderView" class="hidden">
+<h2>Send a message</h2><p class="sub">Write something kind, honest or encouraging.</p>
+<label for="messageText">Your message</label><textarea id="messageText" maxlength="500" placeholder="Type your message..."></textarea>
+<label for="senderName">Your name (optional)</label><input id="senderName" maxlength="40" placeholder="Leave blank to send anonymously">
+<div class="notice">Privacy notice: The app creator can see the name you enter here. If you leave it blank, this demo labels your message anonymous. Do not include private or sensitive information.</div>
+<button id="sendBtn">Send message</button>
+<p id="sendStatus" class="sub" aria-live="polite"></p>
+</div>
+</section>
+</div>
+<p class="foot">ASKLY demo · Be respectful. Don't share private information or use messages to bully anyone.</p>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const KEY='askly_demo_messages_v1';
+let messages=JSON.parse(localStorage.getItem(KEY)||'[]');
+let filter='all';
+function profile(){$('shareLink').value=location.href.split('#')[0]+'#send'}
+function render(){
+ const list=filter==='identified'?messages.filter(m=>m.sender):messages;
+ $('messages').innerHTML='';
+ if(!list.length){$('messages').innerHTML='<div class="empty">No messages here yet.</div>';return}
+ [...list].reverse().forEach(m=>{
+  const el=document.createElement('article');el.className='message';
+  const meta=document.createElement('div');meta.className='meta';
+  const who=document.createElement('span');who.className='sender';who.textContent=m.sender||'Anonymous';
+  const when=document.createElement('span');when.textContent=new Date(m.time).toLocaleString();
+  meta.append(who,when);const body=document.createElement('p');body.textContent=m.text;el.append(meta,body);$('messages').append(el);
+ });
+}
+function showSender(){ $('inboxView').classList.add('hidden');$('senderView').classList.remove('hidden');location.hash='send';}
+$('copyBtn').onclick=async()=>{try{await navigator.clipboard.writeText($('shareLink').value);$('copyBtn').textContent='Copied!';setTimeout(()=>$('copyBtn').textContent='Copy',1300)}catch(e){$('shareLink').select();document.execCommand('copy');$('copyBtn').textContent='Copied!'}};
+$('previewBtn').onclick=showSender;
+$('sendBtn').onclick=()=>{const text=$('messageText').value.trim();if(!text){$('sendStatus').textContent='Please write a message first.';return}
+ messages.push({text,sender:$('senderName').value.trim(),time:Date.now()});localStorage.setItem(KEY,JSON.stringify(messages));$('messageText').value='';$('senderName').value='';$('sendStatus').textContent='Message added to this demo inbox.';render();};
+$('allTab').onclick=()=>{filter='all';$('allTab').classList.add('active');$('identifiedTab').classList.remove('active');render()};
+$('identifiedTab').onclick=()=>{filter='identified';$('identifiedTab').classList.add('active');$('allTab').classList.remove('active');render()};
+profile();render();if(location.hash==='#send')showSender();
+</script>
+</body>
+</html>
