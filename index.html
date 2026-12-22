@@ -58,7 +58,7 @@ const $=id=>document.getElementById(id);
 const KEY='askly_demo_messages_v1';
 let messages=JSON.parse(localStorage.getItem(KEY)||'[]');
 let filter='all';
-function profile(){$('shareLink').value=location.href.split('#')[0]+'#send'}
+function profile(){$('shareLink').value='https://xinx-rbx.github.io/askly-io/#send'}
 function render(){
  const list=filter==='identified'?messages.filter(m=>m.sender):messages;
  $('messages').innerHTML='';
