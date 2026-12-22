@@ -94,7 +94,7 @@ $("loginBtn").onclick=async()=>{
  if(!db){setStatus("loginStatus","Finish the Supabase setup first.");return;}
  setStatus("loginStatus","Logging in...");
  const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
- if(error){setStatus("loginStatus","Login failed. Check your email and password.");return;}
+ if(error){setStatus("loginStatus","Error: "+error.message);return;}
  await loadDashboard(data.user);
 };
 async function loadDashboard(user){
